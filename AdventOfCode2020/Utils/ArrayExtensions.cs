@@ -53,13 +53,122 @@ public static class ArrayExtensions
 		return output;
 	}
 
-	public static void Print<T>(this T[,] array, string? separator = null)
+	public static T[,] FlipVertical<T>(this T[,] array)
 	{
+		var xSize = array.GetLength(0);
+		var ySize = array.GetLength(1);
+		var output = new T[xSize, ySize];
+
+		for (int i = 0; i < xSize; i++)
+		{
+			for (int j = 0; j < ySize; j++)
+			{
+				output[xSize - 1 - i, j] = array[i, j];
+			}
+		}
+
+		return output;
+	}
+
+	public static T[,] FlipHorizontal<T>(this T[,] array)
+	{
+		var xSize = array.GetLength(0);
+		var ySize = array.GetLength(1);
+		var output = new T[xSize, ySize];
+
+		for (int i = 0; i < xSize; i++)
+		{
+			for (int j = 0; j < ySize; j++)
+			{
+				output[i, ySize - j - 1] = array[i, j];
+			}
+		}
+
+		return output;
+	}
+
+	// 1 2 3 4
+	// 4 5 6 8
+	// a b c d
+	//
+	// a 4 1
+	// b 5 2
+	// c 6 3
+	// d 8 4
+	public static T[,] RotateRight<T>(this T[,] array)
+	{
+		var xSize = array.GetLength(0);
+		var ySize = array.GetLength(1);
+		var output = new T[ySize, xSize];
+
+		for (int i = 0; i < xSize; i++)
+		{
+			for (int j = 0; j < ySize; j++)
+			{
+				output[ySize - j - 1, i] = array[i, j];
+			}
+		}
+
+		return output;
+	}
+
+	// 1 2 3 4
+	// 4 5 6 8
+	// a b c d
+	//
+	// 4 8 d
+	// 3 6 c
+	// 2 5 b
+	// 1 4 a
+	public static T[,] RotateLeft<T>(this T[,] array)
+	{
+		var xSize = array.GetLength(0);
+		var ySize = array.GetLength(1);
+		var output = new T[ySize, xSize];
+
+		for (int i = 0; i < xSize; i++)
+		{
+			for (int j = 0; j < ySize; j++)
+			{
+				output[j, xSize - i - 1] = array[i, j];
+			}
+		}
+
+		return output;
+	}
+
+	public static T[,] Shrink<T>(this T[,] array, int size1, int size2)
+	{
+		var newA = new T[size1, size2];
+		for (int i = 0; i < size1; i++)
+		{
+			for (int j = 0; j < size2; j++)
+			{
+				newA[i, j] = array[i, j];
+			}
+		}
+
+		return newA;
+	}
+
+	public static void Print<T>(this T[,] array, string? separator = null, HashSet<Point>? highlight = null)
+	{
+		highlight ??= new HashSet<Point>();
 		for (int i = 0; i < array.GetLength(0); i++)
 		{
 			for (int j = 0; j < array.GetLength(1); j++)
 			{
-				Console.Write(array[i, j]);
+				if (highlight.Contains(new Point(i, j)))
+				{
+					Console.ForegroundColor = ConsoleColor.Red;
+					Console.Write(array[i, j]);
+					Console.ResetColor();
+				}
+				else
+				{
+					Console.Write(array[i, j]);
+				}
+
 				if (separator != null) Console.Write(separator);
 			}
 
@@ -85,6 +194,23 @@ public static class ArrayExtensions
 		foreach (var point in points)
 		{
 			array[point.X, point.Y] = value;
+		}
+
+		return array;
+	}
+
+	public static T[,] SetItem<T>(this T[,] array, Point point, T value)
+	{
+		array[point.X, point.Y] = value;
+		return array;
+	}
+
+	public static T[,] SetItems<T>(this T[,] array, IEnumerable<ArrayItem<T>> items)
+	{
+		foreach (var item in items)
+		{
+			var point = item.Point;
+			array[point.X, point.Y] = item.Item;
 		}
 
 		return array;

@@ -11,4 +11,7 @@ public static class StringExtensions
 		result[pos] = chr;
 		return new string(result);
 	}
+
+	public static string ReverseString(this string str)
+		=> new string(str.Reverse().ToArray());
 }
