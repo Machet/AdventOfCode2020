@@ -20,5 +20,6 @@
   <Project Path="Day19/Day19.csproj" Id="c5ffed58-2789-49c5-82ff-1b0437756929" />
   <Project Path="Day20/Day20.csproj" Id="c2a26355-feb5-46b0-8ded-af1149ed5ce2" />
   <Project Path="Day21/Day21.csproj" Id="da6d1dc5-6d54-444d-97af-716858f8d1e0" />
+  <Project Path="Day22/Day22.csproj" Id="47af4925-6725-439b-a166-b4756056cba7" />
   <Project Path="Utils/Utils.csproj" />
 </Solution>
