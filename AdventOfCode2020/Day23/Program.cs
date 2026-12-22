@@ -1,81 +1,103 @@
-﻿var input = File.ReadAllText("input.txt").Select(i => int.Parse(i.ToString())).ToList();
+﻿var items = File.ReadAllText("input.txt").Select(i => int.Parse(i.ToString())).ToList();
 
-var currentItem = input.First();
-
-for (int i = 0; i < 100; i++)
-{
-	currentItem = Move(input, currentItem);
-}
-
-var result = GetResult(input);
-
+var input1 = new LinkedList<int>(items);
+MoveXTimes(input1, 100);
+var result = GetResult1(input1);
 Console.WriteLine("1: " + string.Join("", result));
 
-static int Move(List<int> input, int currentItem)
-{
-	var picked = PickAfter(input, currentItem, 3);
-	var target = GetNextTarget(input, currentItem);
-	InsertAfter(target, input, picked);
-	currentItem = PickNextCurrent(input, currentItem);
+var input2 = new LinkedList<int>(items);
+FillValuesTo(input2, 1000000);
+MoveXTimes(input2, 10000000);
+var result2 = GetResult2(input2);
+Console.WriteLine("2: " + (result2.item1 * result2.item2));
 
-	Console.WriteLine();
-	Console.WriteLine(currentItem);
-	Console.WriteLine(string.Join("", picked));
-	Console.WriteLine(string.Join("", input));
-	return currentItem;
+static void MoveXTimes(LinkedList<int> input, int count)
+{
+	var currentItem = input.First!;
+	var itemMap = GetNodes(input).ToDictionary(i => i.Value, i => i);
+	var maxValue = input.Max();
+
+	for (int i = 0; i < count; i++)
+	{
+		currentItem = Move(input, currentItem, itemMap, maxValue);
+	}
 }
 
-static List<int> PickAfter(List<int> list, int refValue, int itemCount)
+static LinkedListNode<int> Move(LinkedList<int> list, LinkedListNode<int> current, Dictionary<int, LinkedListNode<int>> itemMap, int maxValue)
 {
-	var index = list.IndexOf(refValue) + 1;
-	var endIndex = index < list.Count - itemCount
-		? index + itemCount
-		: list.Count;
+	var picked = PickAfter(list, current, 3);
+	var target = GetNextTarget(current, picked, itemMap, maxValue);
+	InsertAfter(target, list, picked);
+	return current.Next ?? list.First!;
+}
 
-	var picked = list[index..endIndex];
-	list.RemoveRange(index, picked.Count);
-
-	if (picked.Count < itemCount)
+static List<LinkedListNode<int>> PickAfter(LinkedList<int> list, LinkedListNode<int> current, int itemCount)
+{
+	var picked = new List<LinkedListNode<int>>();
+	current = current.Next ?? list.First!;
+	for (int i = 0; i < itemCount; i++)
 	{
-		endIndex = itemCount - picked.Count;
-		var rest = list[0..endIndex];
-		list.RemoveRange(0, endIndex);
-		picked.AddRange(rest);
+		var next = current.Next ?? list.First!;
+		list.Remove(current);
+		picked.Add(current);
+		current = next;
 	}
 
 	return picked;
 }
 
-static int GetNextTarget(List<int> list, int currentItem)
+static LinkedListNode<int> GetNextTarget(LinkedListNode<int> current, List<LinkedListNode<int>> pickedItems, Dictionary<int, LinkedListNode<int>> itemMap, int maxValue)
 {
-	var target = currentItem - 1;
-	while (!list.Contains(target) && target >= 0)
+	var target = current.Value > 1 ? current.Value - 1 : maxValue;
+	while (pickedItems.Any(i => i.Value == target))
 	{
-		target--;
+		target = target > 1 ? target - 1 : maxValue;
 	}
 
-
-	return target > 0 ? target : list.Max();
+	return itemMap[target];
 }
 
-static void InsertAfter(int target, List<int> list, List<int> toInsert)
+static void InsertAfter(LinkedListNode<int> target, LinkedList<int> list, List<LinkedListNode<int>> toInsert)
 {
-	var index = list.IndexOf(target);
-	list.InsertRange(index + 1, toInsert);
+	foreach (var value in toInsert)
+	{
+		list.AddAfter(target, value);
+		target = value;
+	}
 }
 
-static int PickNextCurrent(List<int> list, int currentItem)
+
+static IEnumerable<int> GetResult1(LinkedList<int> list)
 {
-	var index = list.IndexOf(currentItem) + 1;
-	return index < list.Count ? list[index] : list[0];
+	var item = list.Find(1);
+	var current = item?.Next ?? list.First!;
+	while (current != item)
+	{
+		yield return current.Value;
+		current = current?.Next ?? list.First!;
+	}
 }
 
-static List<int> GetResult(List<int> input)
+static (long item1, long item2) GetResult2(LinkedList<int> list)
 {
-	var refIndex = input.IndexOf(1);
-	var startIndex = refIndex + 1;
-	var endIndex = refIndex ;
-	var result = input[startIndex..];
-	result.AddRange(input[..endIndex]);
-	return result;
+	var item = list.Find(1);
+	var next = item?.Next ?? list.First!;
+	var next2 = next.Next ?? list.First!;
+	return (next.Value, next2.Value);
+}
+
+static void FillValuesTo(LinkedList<int> input, int valueToFill)
+{
+	foreach (var value in Enumerable.Range(input.Max() + 1, valueToFill - input.Count))
+	{
+		input.AddLast(value);
+	}
+}
+
+static IEnumerable<LinkedListNode<T>> GetNodes<T>(LinkedList<T> list)
+{
+	for (var node = list.First; node is not null; node = node.Next)
+	{
+		yield return node;
+	}
 }
