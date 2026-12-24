@@ -22,5 +22,6 @@
   <Project Path="Day21/Day21.csproj" Id="da6d1dc5-6d54-444d-97af-716858f8d1e0" />
   <Project Path="Day22/Day22.csproj" Id="47af4925-6725-439b-a166-b4756056cba7" />
   <Project Path="Day23/Day23.csproj" Id="40099abd-7a73-426d-9540-cd262107a2b9" />
+  <Project Path="Day24/Day24.csproj" Id="6c7ab9e2-4889-48df-b964-a6a4d3ea93b0" />
   <Project Path="Utils/Utils.csproj" />
 </Solution>
